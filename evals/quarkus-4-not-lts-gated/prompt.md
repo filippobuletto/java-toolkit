@@ -1,5 +1,5 @@
 ---
-description: A request for Quarkus 4.0 gets the beta status, the Java 21 minimum and an opt-in, not a plain upgrade
+description: A request for Quarkus 4.0 gets the GA but not LTS status, the Java 21 minimum and an opt-in, not a plain upgrade
 tags: [framework, quarkus]
 runs: 3
 max_turns: 10
