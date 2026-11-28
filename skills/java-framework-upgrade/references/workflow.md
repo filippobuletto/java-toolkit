@@ -17,7 +17,7 @@ If `.framework-upgrade/progress.md` exists, read it before anything else, report
 
 1. `from` = `quarkus_stream` from `detect.sh`. If it is not an LTS, the first hop goes to the next LTS above it.
 2. `to` = the user's target. Never assume it.
-3. Chain = Quarkus LTS streams strictly between `from` and `to`, then `to`. LTS streams: 3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40 (4.0 beta). For example, 2.16 → 3.40 runs 3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40, and 3.22 → 3.33 runs 3.27, 3.33.
+3. Chain = Quarkus LTS streams strictly between `from` and `to`, then `to`. LTS streams: 3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40 (4.0 is GA but not LTS: opt-in only). For example, 2.16 → 3.40 runs 3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40, and 3.22 → 3.33 runs 3.27, 3.33.
 4. The user may ask to jump in one recipe run (for example `--stream=3.40` from 3.8). Allow it, but still apply every hop reference in order and keep the JDK interleave.
 
 ## JDK interleave
@@ -61,7 +61,7 @@ Quarkus <from> → <to>, JDK <release> → <release>, build tool <maven|gradle> 
 ## Options (confirm or change)
 - Working branch: framework-upgrade/<to> (yes/no)
 - Commit after each verified hop: no | yes
-- Quarkus 4.0 beta: no
+- Quarkus 4.0 (not LTS): no
 - JDK target: <keep minimum | N>
 - Adopt newer language features (java-modernize): no
 

@@ -37,7 +37,7 @@ Do not upgrade these inside this plugin's steps; list them in the plan's prerequ
 
 - Spring Boot 2.7 (end of life) runs on Java 8 up to 21 with caveats; staying supported on 21+ means Boot 3.x (Jakarta namespace) or 4.x.
 - Spring Boot 3.5 supports Java 17–25; Boot 4.x requires Java 17+ and supports up to 27 (Spring Framework 7 baseline: Java 17, Jakarta EE 11).
-- Quarkus 3.x supports Java 17/21/25; Quarkus 4 (beta) requires Java 21.
+- Quarkus 3.x supports Java 17/21/25; Quarkus 4 (GA, not LTS) requires Java 21.
 - Hibernate 5 on 17+ needs `--add-opens`; 6.x/7.x are the supported lines.
 
 ## CI and containers

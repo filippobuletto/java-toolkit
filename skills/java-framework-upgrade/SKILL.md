@@ -1,6 +1,6 @@
 ---
 name: java-framework-upgrade
-description: Plans and runs framework upgrades for Java projects, one LTS stream at a time, as a companion to the java-upgrade JDK skills. Supports Quarkus from 2.13 to 3.40 (4.0 beta on opt-in). Detects the framework version, extensions and JDK, writes a plan that interleaves framework hops with the JDK hops they need, waits for approval, then routes each hop to the framework skill and verifies the build after every step.
+description: Plans and runs framework upgrades for Java projects, one LTS stream at a time, as a companion to the java-upgrade JDK skills. Supports Quarkus from 2.13 to the 3.40 LTS, and 4.0 (GA, not LTS) on opt-in. Detects the framework version, extensions and JDK, writes a plan that interleaves framework hops with the JDK hops they need, waits for approval, then routes each hop to the framework skill and verifies the build after every step.
 when_to_use: User asks to upgrade, migrate or update a Quarkus application or its Quarkus version (for example "upgrade to Quarkus 3.40", "migrate from Quarkus 2 to 3", "move to the latest Quarkus LTS", "run quarkus update"), asks what blocks a framework upgrade, asks for a framework and JDK upgrade together, or resumes an upgrade that has a .framework-upgrade/ folder.
 argument-hint: "[framework] [target-version] [assess|plan|apply|resume]"
 ---
@@ -14,7 +14,7 @@ Hard rules (apply to every step):
 3. One LTS hop at a time, each pinned to its stream. Build and tests must pass on the hop's JDK before the next hop.
 4. A hop whose minimum JDK is above the build JDK waits for a JDK hop run by `java-toolkit:java-upgrade`. Never raise the JDK inside a framework step.
 5. The git tree must be clean before each recipe run. Never commit, push or branch unless the plan says so.
-6. Beta and preview targets (Quarkus 4.0) run only when the user opted in in the plan.
+6. Non-LTS, beta and preview targets (Quarkus 4.0) run only when the user opted in in the plan.
 7. Never weaken, skip or delete tests. Name every escape-hatch property in progress.md.
 8. Version facts come from the framework matrix (Quarkus: `${CLAUDE_PLUGIN_ROOT}/skills/java-quarkus-migrate/references/quarkus-matrix.md`) and JDK facts from `${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/references/jdk-matrix.md`.
 9. Do not install JDKs or framework CLIs. If a hop needs one that is missing and no build-plugin fallback exists, stop and say which.
@@ -42,7 +42,7 @@ Run `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/detect.sh <project-r
 - Multi-module: read child build files too; the version may be set per module.
 - `gradle_dsl=kotlin`: `quarkus update` cannot apply recipes to Kotlin DSL builds. Say so in the plan; every hop bumps versions by hand and applies the automated items manually.
 
-Ask for the target if it is missing. Offer the next LTS above the current stream, the latest LTS (3.40), and 4.0 marked beta.
+Ask for the target if it is missing. Offer the next LTS above the current stream, the latest LTS (3.40), and 4.0 marked GA but not LTS.
 
 ## Step 2: assess
 

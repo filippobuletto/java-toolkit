@@ -1,6 +1,6 @@
 ---
 name: java-quarkus-migrate
-description: Runs one Quarkus upgrade hop between LTS streams (2.13/2.16 → 3.2 → 3.8 → 3.15 → 3.20 → 3.27 → 3.33 → 3.40, and 3.40 → 4.0 beta on opt-in). Drives quarkus update (OpenRewrite recipes) pinned to the hop's stream, reviews the diff, then applies the manual items from the migration guides that the recipes do not cover — javax to jakarta, Hibernate ORM 6 and 7, Quarkus REST rename, config renames, behavior changes — and verifies the build on the hop's JDK.
+description: Runs one Quarkus upgrade hop between LTS streams (2.13/2.16 → 3.2 → 3.8 → 3.15 → 3.20 → 3.27 → 3.33 → 3.40, and 3.40 → 4.0 on opt-in, since 4.0 is not LTS). Drives quarkus update (OpenRewrite recipes) pinned to the hop's stream, reviews the diff, then applies the manual items from the migration guides that the recipes do not cover — javax to jakarta, Hibernate ORM 6 and 7, Quarkus REST rename, config renames, behavior changes — and verifies the build on the hop's JDK.
 when_to_use: Called by the java-framework-upgrade router for a Quarkus hop, or when the user asks what changed between two Quarkus versions, why a Quarkus app fails after an update (for example "package javax.ws.rs does not exist", "quarkus-resteasy-reactive not found", a Hibernate ORM 6 or 7 error, "Persistence unit was configured to run with a database version of at least"), which JDK a Quarkus version needs, or whether Quarkus 4.0 is ready.
 argument-hint: "<hop: 2.13-to-3.2|3.2-to-3.8|3.8-to-3.15|3.15-to-3.20|3.20-to-3.27|3.27-to-3.33|3.33-to-3.40|3.40-to-4.0> [project-root]"
 ---
@@ -37,7 +37,7 @@ Inputs: the hop, the project root, the build JDK home (`jdk.N` from detect) and 
 - Never weaken, skip or delete tests. A test that encoded old behavior (for example `FileUpload#fileName()` returning a path) changes only with the user's agreement.
 - Database minimums (Hibernate dialects) are environment facts. Report the required version; do not lower `quarkus.datasource.db-version` without the user's agreement.
 - Quarkiverse and third-party extensions follow their own release lines. If one has no version for the target stream, stop and list it as a prerequisite.
-- Facts and versions come from [quarkus-matrix.md](references/quarkus-matrix.md). 4.0 is beta: run 3.40 → 4.0 only when the plan says the user opted in.
+- Facts and versions come from [quarkus-matrix.md](references/quarkus-matrix.md). 4.0 is GA but not LTS: run 3.40 → 4.0 only when the plan says the user opted in.
 
 ## Hop references
 
@@ -50,4 +50,4 @@ Inputs: the hop, the project root, the build JDK home (`jdk.N` from detect) and 
 | 3.20 → 3.27 | [3.20-to-3.27.md](references/3.20-to-3.27.md) | 17 | `schema-management` keys (3.23), Hibernate ORM 7.0 / Jakarta Persistence 3.2 (3.24), `.enable` → `.enabled` (3.26) |
 | 3.27 → 3.33 | [3.27-to-3.33.md](references/3.27-to-3.33.md) | 17 | Derby removed (3.30), `quarkus-junit5` → `quarkus-junit` and JUnit 6 (3.31), Testcontainers 2, Hibernate ORM 7.2 |
 | 3.33 → 3.40 | [3.33-to-3.40.md](references/3.33-to-3.40.md) | 17 | `@Transactional` threading, Host validation, Quarkus Data, ORM 7.4, TLS SPI move |
-| 3.40 → 4.0 (beta) | [3.40-to-4.0.md](references/3.40-to-4.0.md) | 21 | Java 21 minimum, dropped relocations, Jackson package rename, Hibernate ORM 8 |
+| 3.40 → 4.0 (not LTS) | [3.40-to-4.0.md](references/3.40-to-4.0.md) | 21 | Java 21 minimum, dropped relocations, Jackson package rename, Hibernate ORM 8 |

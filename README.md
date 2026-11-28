@@ -47,7 +47,7 @@ Quarkus upgrades have their own router (see below). Other framework majors (Spri
 
 ## Framework upgrades
 
-`java-framework-upgrade` is the companion router for framework versions. It starts with Quarkus, from 2.13 to the 3.40 LTS. It walks the LTS streams one hop at a time (3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40) and puts the JDK hops each hop needs into the same plan. For example, Quarkus 3.7 and later need Java 17, so a Java 11 project runs `java-upgrade` to 17 before its 3.2 → 3.8 hop. Quarkus 4.0 is still beta (4.0.0.Beta3), so it has a reference but runs only when the user opts in.
+`java-framework-upgrade` is the companion router for framework versions. It starts with Quarkus, from 2.13 to the 3.40 LTS. It walks the LTS streams one hop at a time (3.2, 3.8, 3.15, 3.20, 3.27, 3.33, 3.40) and puts the JDK hops each hop needs into the same plan. For example, Quarkus 3.7 and later need Java 17, so a Java 11 project runs `java-upgrade` to 17 before its 3.2 → 3.8 hop. Quarkus 4.0 is GA (4.0.1) but not LTS, so it runs only when the user opts in.
 
 | Skill | Role |
 | :- | :- |
