@@ -9,6 +9,10 @@ and the options and output of `detect.sh` and `scan.sh`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-28
+
+Quarkus 4.0 is GA. It is still opt-in, because it is not an LTS stream.
+
 ### Added
 
 - `scan.sh --framework quarkus` finds more 3.40 → 4.0 changes: the
@@ -168,7 +172,8 @@ First release, covering JDK upgrades from 8 to 27 on Maven and Gradle.
   over sources, build files and launch scripts for a `--from`/`--to` JDK
   range. It uses ripgrep when present and `grep -E` otherwise.
 
-[Unreleased]: https://github.com/filippobuletto/java-toolkit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/filippobuletto/java-toolkit/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/filippobuletto/java-toolkit/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/filippobuletto/java-toolkit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/filippobuletto/java-toolkit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/filippobuletto/java-toolkit/compare/v0.1.5...v0.2.0
