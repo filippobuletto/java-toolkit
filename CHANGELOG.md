@@ -9,6 +9,25 @@ and the options and output of `detect.sh` and `scan.sh`.
 
 ## [Unreleased]
 
+### Added
+
+- `scan.sh --framework quarkus` finds more 3.40 → 4.0 changes: the
+  `quarkus-test-spring` rename, the removed `quarkus.package.type` layer,
+  `log-session-metrics`, escaped commas in values with `${...}`,
+  `$(cat native-image.args)` in scripts, and Keycloak `JsonSerialization`.
+  The removed-config-keys signal also covers the keys added to the guide at
+  GA.
+
+### Changed
+
+- Quarkus 4.0 is GA (4.0.1), so the skills no longer call it beta. It is not
+  an LTS stream, so 3.40 stays the default target and 4.0 still runs only on
+  explicit opt-in. The 3.40 → 4.0 reference follows the final migration guide
+  and was checked end to end on a Maven project. It notes that 4.0.1 ships
+  pre-release Hibernate ORM, Reactive and Search versions.
+- The 3.33 → 3.40 reference adds the Avro class validation that arrived in
+  3.39.3.
+
 ## [0.3.0] - 2026-11-23
 
 ### Added
