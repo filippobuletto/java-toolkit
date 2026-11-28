@@ -190,6 +190,13 @@ check "scan quarkus 3.20→3.40: gradle fixture" \
 check "scan quarkus 3.20→3.40: removed sorts first" "removed" "$(head -n1 <<<"$out" | cut -f2)"
 out=$(scan "$QG" --framework quarkus --from 3.20 --to 3.33)
 check "scan quarkus 3.20→3.33: only the 3.31 junit rename" "junit5-artifacts" "$(ids "$out")"
+Q4="$FIX/quarkus-3.40-maven"
+out=$(scan "$Q4" --framework quarkus --from 3.40 --to 4.0)
+check "scan quarkus 3.40→4.0: config, build and java signals" \
+  "config-escaped-comma,keycloak-json-serialization,native-image-args-shell,orm-session-metrics,package-type-legacy,removed-config-keys,spring-test-artifact" "$(ids "$out")"
+check "scan quarkus 3.40→4.0: new removed keys" "src/main/resources/application.properties:2,src/main/resources/application.properties:3" \
+  "$(awk -F'\t' '$1 == "removed-config-keys" { print $4 }' <<<"$out" | paste -sd, -)"
+check "scan quarkus 3.33→3.40: no 4.0 signals" "" "$(ids "$(scan "$Q4" --framework quarkus --from 3.33 --to 3.40)")"
 out=$(scan "$QG" --framework quarkus --from 3.33 --to 3.33)
 check "scan quarkus empty range: nothing" "" "$(ids "$out")"
 sum=$(scan "$QM" --framework quarkus --from 2.16 --to 3.2 --summary)
