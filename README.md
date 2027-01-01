@@ -2,18 +2,19 @@
 
 # java-toolkit
 
-A Claude Code plugin with skills for Java projects. Its first skill set upgrades Java projects from JDK 8 up to JDK 27. It reads your Maven or Gradle build and your code, writes a plan you approve, then moves the project one LTS release at a time and checks the build and tests after every step. Optional skills adopt newer language features such as records, pattern matching and virtual threads. A companion router upgrades Quarkus from 2.13 to the 3.40 LTS in the same way, adding the JDK hops each Quarkus release needs. A secure-coding skill reviews and writes Java code against the Oracle Secure Coding Guidelines for Java SE. A SOLID skill reviews and writes Java code against the five SOLID design principles. A simplifier agent cleans up recently changed Java code with those skills loaded and checks the result with your build and tests.
+Skills for Java projects, for Claude Code and other coding agents that read the [Agent Skills](https://agentskills.io) format. Its first skill set upgrades Java projects from JDK 8 up to JDK 27. It reads your Maven or Gradle build and your code, writes a plan you approve, then moves the project one LTS release at a time and checks the build and tests after every step. Optional skills adopt newer language features such as records, pattern matching and virtual threads. A companion router upgrades Quarkus from 2.13 to the 3.40 LTS in the same way, adding the JDK hops each Quarkus release needs. A secure-coding skill reviews and writes Java code against the Oracle Secure Coding Guidelines for Java SE. A SOLID skill reviews and writes Java code against the five SOLID design principles. A simplifier cleans up recently changed Java code with those skills loaded and checks the result with your build and tests.
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Ffilippobuletto%2Fjava-toolkit%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](.claude-plugin/plugin.json)
 [![License](https://img.shields.io/github/license/filippobuletto/java-toolkit)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-D97757?logo=claude&logoColor=white)](https://code.claude.com/docs/en/plugins)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-compatible-444444)](https://agentskills.io)
 [![Java](https://img.shields.io/badge/JDK-8%E2%80%9327-ED8B00?logo=openjdk&logoColor=white)](skills/java-upgrade/references/jdk-matrix.md)
 [![Bash](https://img.shields.io/badge/shell-Bash-4EAA25?logo=gnu-bash&logoColor=white)](skills/java-upgrade/scripts)
 
 </div>
 
 ```text
-/java-toolkit:java-upgrade 21
+Upgrade this project to Java 21
 ```
 
 ## How it works
@@ -66,13 +67,13 @@ The guide's own snippets contain bugs: missing generic type parameters, `GzipOut
 
 ## SOLID design
 
-`java-solid` explains, writes and reviews Java code against the five SOLID principles. A review starts from churn hotspots in `git log`, finds candidate sites with Claude Code's Grep tool, and reports each finding with its evidence (who changes the class, which edit repeats, which client breaks) and a fix that compiles on the project's release. Each principle has rules for when not to apply it, so the skill does not add interfaces nobody needs.
+`java-solid` explains, writes and reviews Java code against the five SOLID principles. A review starts from churn hotspots in `git log`, finds candidate sites with a regex search, and reports each finding with its evidence (who changes the class, which edit repeats, which client breaks) and a fix that compiles on the project's release. Each principle has rules for when not to apply it, so the skill does not add interfaces nobody needs.
 
 The references add current Java: `sealed` types with exhaustive `switch` as the closed-set form of open/closed, records and `final` classes against substitution bugs, `InstantSource` as interface segregation in the JDK, and constructor injection without a framework. Every example compiles on the JDK its marker claims, checked by `compile-snippets.sh`.
 
-## Simplifier agent
+## Simplifier
 
-`java-simplifier` is a subagent that simplifies Java code without changing its behavior. It starts with `java-solid`, `java-modernize` and `java-secure-coding` loaded, so their "when not to" rules apply to every edit. It runs only when you ask for it by name.
+`java-simplify` simplifies Java code without changing its behavior. In Claude Code, the `java-simplifier` subagent runs the same procedure in its own context. Both work with `java-solid`, `java-modernize` and `java-secure-coding` loaded, so their "when not to" rules apply to every edit. It runs only when you ask for it by name.
 
 | Step | What it does |
 | :- | :- |
@@ -83,7 +84,7 @@ The references add current Java: `sealed` types with exhaustive `switch` as the 
 | Verify | Builds and tests again. It restores only its own edits to files that break, from a copy it took before editing, never with git |
 | Report | Changed and reverted files, and candidates it did not apply (API changes, unrequested modernization) |
 
-Newer Java features (records, pattern `switch`, text blocks) are adopted only when the request also asks to modernize. Otherwise they are listed as candidates. The agent never removes input validation, defensive copies or cleanup code, never touches build files, CI or tests, and never commits.
+Newer Java features (records, pattern `switch`, text blocks) are adopted only when the request also asks to modernize. Otherwise they are listed as candidates. The simplifier never removes input validation, defensive copies or cleanup code, never touches build files, CI or tests, and never commits.
 
 ## Requirements
 
@@ -93,12 +94,45 @@ Newer Java features (records, pattern `switch`, text blocks) are adopted only wh
 
 ## Install
 
+### Claude Code
+
 ```text
 /plugin marketplace add filippobuletto/claude-plugins
 /plugin install java-toolkit@filippobuletto
 ```
 
+### Other agents
+
+The [`skills` CLI](https://github.com/vercel-labs/skills) copies the skills into the project's `.agents/skills`, which Codex, opencode, pi, Gemini CLI, GitHub Copilot CLI and Cursor all read. Add `-g` to install for your user instead:
+
+```bash
+npx skills add filippobuletto/java-toolkit --skill '*'
+```
+
+Install all the skills together. They share scripts and version facts, and find each other as sibling directories.
+
+Two agents can also install the repository directly:
+
+```bash
+copilot plugin install filippobuletto/java-toolkit
+pi install git:github.com/filippobuletto/java-toolkit
+```
+
+| Agent | Call a skill by name | Checked |
+| :- | :- | :- |
+| Claude Code | `/java-toolkit:java-upgrade 21` | Run and evaluated |
+| Codex | `$java-upgrade 21` | From its docs |
+| opencode | `@java-upgrade 21` | From its docs |
+| pi | `/skill:java-upgrade 21` | From its docs |
+| GitHub Copilot CLI | `/java-upgrade 21` | From its docs |
+| Cursor | `/java-upgrade 21` | From its docs |
+| Gemini CLI | "Use the java-upgrade skill, target 21" | From its docs |
+
+"From its docs" means that discovery, paths and install follow the agent's documentation, but the workflows have not been run there. Codex lists skills to the model by name only, so call them by name when a plain request does not select one.
+
 ## Usage
+
+These are the Claude Code commands. Elsewhere, use the same skill names and arguments with the syntax from the table above.
 
 | Command | Does |
 | :- | :- |
@@ -114,21 +148,29 @@ Newer Java features (records, pattern `switch`, text blocks) are adopted only wh
 
 Plain requests such as "upgrade this project to Java 21" also trigger the router.
 
-Call the simplifier agent by name, or with `@java-toolkit:java-simplifier`. A plain "simplify this" is usually done by the main session itself:
+Call the simplifier by name. A plain "simplify this" is usually done by the main session itself. In Claude Code, name the agent or use `@java-toolkit:java-simplifier`:
 
 ```text
 Use the java-simplifier agent to simplify my recent changes
 Use the java-simplifier agent to simplify and modernize src/main/java/com/example/orders
 ```
 
+In other agents, name the skill:
+
+```text
+Use java-simplify on src/main/java/com/example/orders
+```
+
 ## Development
 
 ```bash
-bash tests/run.sh               # detect.sh / scan.sh against tests/fixtures
+bash tests/run.sh               # detect.sh / scan.sh against tests/fixtures, and skill portability
 bash tests/compile-snippets.sh  # compile every marked snippet in references/ on its claimed JDK
 claude plugin validate . --strict
 claude --plugin-dir .
 ```
+
+The skills stay free of agent-specific syntax, and `tests/run.sh` checks it: portable frontmatter, descriptions of at most 1024 bytes that are valid YAML, no `CLAUDE_*` variables, and `<skill-dir>` paths that exist. `plugin.json` is the [Agent Plugins](https://agent-plugins.org) manifest and `.claude-plugin/plugin.json` the Claude Code one. Change the version and description in both.
 
 Behavior evals (`claude plugin eval`, costs API usage; each case also runs a no-plugin baseline):
 

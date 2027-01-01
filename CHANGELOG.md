@@ -9,6 +9,24 @@ and the options and output of `detect.sh` and `scan.sh`.
 
 ## [Unreleased]
 
+### Added
+
+- The skills work in other agents that read the Agent Skills format, such as
+  Codex, opencode, pi, GitHub Copilot CLI, Cursor and Gemini CLI. The README
+  has the install commands. Support for these agents follows their
+  documentation; the workflows have been run only in Claude Code.
+- `java-simplify` skill, which holds the `java-simplifier` procedure for agents
+  without Claude Code subagents. It runs only when you ask for it by name.
+- Root `plugin.json` in the Agent Plugins format.
+
+### Changed
+
+- Skills locate the shared scripts and references relative to their own
+  directory instead of through Claude Code variables. Install all the skills
+  together.
+- The `java-simplifier` agent now preloads `java-simplify`. Its name and
+  behavior are the same.
+
 ## [0.4.0] - 2026-11-28
 
 Quarkus 4.0 is GA. It is still opt-in, because it is not an LTS stream.
