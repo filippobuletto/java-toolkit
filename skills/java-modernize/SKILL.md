@@ -1,7 +1,6 @@
 ---
 name: java-modernize
-description: Adopts newer Java language features and APIs in existing code, gated by the project's JDK release. Converts value classes to records, instanceof chains and old switches to pattern matching and switch expressions, concatenated multi-line strings to text blocks, thread pools for blocking I/O to virtual threads, ThreadLocal to ScopedValue, and legacy collection, string, stream and date idioms to current APIs, with explicit rules for when not to convert.
-when_to_use: User asks to modernize Java code, use records/sealed types/pattern matching/text blocks/virtual threads/scoped values, clean up code after a JDK upgrade, asks which newer Java features fit their code, or asks whether a language feature or API can be used on a given Java release or library target (for example "can we use records while targeting 11", "is ScopedValue still preview"). Also called by the java-upgrade router after the last hop is green when the user opted into modernization.
+description: Adopts newer Java language features and APIs in existing code, gated by the project's JDK release. Converts value classes to records, instanceof chains and old switches to pattern matching and switch expressions, concatenated multi-line strings to text blocks, thread pools for blocking I/O to virtual threads, ThreadLocal to ScopedValue, and legacy collection, string, stream and date idioms to current APIs, with explicit rules for when not to convert. Use when the user asks to modernize Java code, use records/sealed types/pattern matching/text blocks/virtual threads/scoped values, clean up code after a JDK upgrade, asks which newer Java features fit their code, or asks whether a language feature or API can be used on a given Java release or library target (for example "can we use records while targeting 11", "is ScopedValue still preview"). Also called by the java-upgrade router after the last hop is green when the user opted into modernization.
 argument-hint: "[feature|all] [path]"
 ---
 
@@ -9,18 +8,20 @@ argument-hint: "[feature|all] [path]"
 
 Optional work. Never part of a hop's must-fix steps, never applied without the user opting in.
 
-**Questions without a code change** ("can we use X on release N"): answer from the Gate rules and `jdk-matrix.md` (final-in JDK per feature) only. Name what is available at that release instead. Do not run scripts or edit files.
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. The other skills are installed next to this one.
+
+**Questions without a code change** ("can we use X on release N"): answer from the Gate rules and `<skill-dir>/../java-upgrade/references/jdk-matrix.md` (final-in JDK per feature) only. Name what is available at that release instead. Do not run scripts or edit files.
 
 ## Gate
 
-1. Release `R` = `java_release` from `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/detect.sh <root>` (after an upgrade: the new release). A feature is allowed only if its "final in" JDK ≤ R, from `${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/references/jdk-matrix.md`.
+1. Release `R` = `java_release` from `bash <skill-dir>/../java-upgrade/scripts/detect.sh <root>` (after an upgrade: the new release). A feature is allowed only if its "final in" JDK ≤ R, from `<skill-dir>/../java-upgrade/references/jdk-matrix.md`.
 2. Libraries that publish for consumers on older JDKs: gate on the lowest JDK they support, not the build JDK.
 3. Preview features: excluded unless the user explicitly asks; then follow [preview-features.md](references/preview-features.md).
 
 ## Find candidates
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/scan.sh <root> --to <R> --summary | awk -F'\t' '$2 == "modernize"'
+bash <skill-dir>/../java-upgrade/scripts/scan.sh <root> --to <R> --summary | awk -F'\t' '$2 == "modernize"'
 ```
 
 Signals are candidates. Read each site and apply the "do not convert when" rules of its reference before editing.

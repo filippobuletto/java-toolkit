@@ -1,7 +1,6 @@
 ---
 name: java-assess
-description: Read-only audit of a Java project before a JDK upgrade. Runs the plugin's detect and scan scripts, a baseline build, and jdeps / jdeprscan / javac lint on compiled classes, then writes .java-upgrade/assessment.md listing breaking changes, obsolete JVM flags, build-blocker libraries and modernization candidates for a given current and target JDK.
-when_to_use: Called by the java-upgrade router in its assess step, or when the user asks what would break or what needs changing to move a Java codebase to a newer JDK, asks for a JDK compatibility report, or wants to know which internal or deprecated APIs the code uses.
+description: Read-only audit of a Java project before a JDK upgrade. Runs the bundled detect and scan scripts, a baseline build, and jdeps / jdeprscan / javac lint on compiled classes, then writes .java-upgrade/assessment.md listing breaking changes, obsolete JVM flags, build-blocker libraries and modernization candidates for a given current and target JDK. Use when the java-upgrade router reaches its assess step, or when the user asks what would break or what needs changing to move a Java codebase to a newer JDK, asks for a JDK compatibility report, or wants to know which internal or deprecated APIs the code uses.
 argument-hint: "[project-root] [from-jdk] [to-jdk]"
 ---
 
@@ -11,10 +10,10 @@ Read-only: never edit project files. Only write inside `.java-upgrade/`.
 
 Inputs: project root (default cwd), `from` and `to` feature releases. If `from` is missing take `java_release` from detect; if `to` is missing ask.
 
-Scripts live in the router skill:
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. Scripts live in the router skill, installed next to this one:
 
-- `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/detect.sh <root>`
-- `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/scan.sh <root> --from <from> --to <to> [--summary]`
+- `bash <skill-dir>/../java-upgrade/scripts/detect.sh <root>`
+- `bash <skill-dir>/../java-upgrade/scripts/scan.sh <root> --from <from> --to <to> [--summary]`
 
 ## 1. Facts
 
@@ -82,9 +81,9 @@ Hop chain: <a>→<b>→… ; missing JDKs: <list or none>
 | Feature | Min JDK | Hits | Example location |
 
 ## Out of scope / prerequisites
-<framework majors, javax→jakarta namespace moves, anything this plugin does not change>
+<framework majors, javax→jakarta namespace moves, anything these skills do not change>
 ```
 
-Each "Fix reference" names the hop file in `java-migrate/references/` or `java-build/references/`, taken from the "Removals and breaking changes" table in `${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/references/jdk-matrix.md`.
+Each "Fix reference" names the hop file in `java-migrate/references/` or `java-build/references/`, taken from the "Removals and breaking changes" table in `<skill-dir>/../java-upgrade/references/jdk-matrix.md`.
 
 Return a short summary to the caller: baseline status, counts per category, missing JDKs, prerequisites.

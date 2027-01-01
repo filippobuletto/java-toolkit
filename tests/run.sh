@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Behavior tests for skills/java-upgrade/scripts/{detect,scan}.sh against tests/fixtures.
+# Behavior tests for skills/java-upgrade/scripts/{detect,scan}.sh against tests/fixtures,
+# and portability checks that keep the skills usable in any Agent Skills harness.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -209,6 +210,42 @@ scan "$QM" --framework spring --from 2.0 --to 3.0 >/dev/null 2>&1; rc=$?
 check "scan --framework: unknown framework is a usage error" "2" "$rc"
 scan "$QM" --framework quarkus --security >/dev/null 2>&1; rc=$?
 check "scan --framework with --security: usage error" "2" "$rc"
+
+# --- skills are portable across Agent Skills harnesses (agentskills.io) ------------------------
+fm() { awk '/^---$/ { n++; next } n == 1' "$1"; } # frontmatter of a SKILL.md
+for md in "$ROOT"/skills/*/SKILL.md; do
+  dir=$(dirname "$md") name=$(basename "$(dirname "$md")")
+  check "portable $name: frontmatter name equals directory" "$name" "$(fm "$md" | sed -n 's/^name: //p')"
+  # Bytes, so the limit holds however a harness counts characters.
+  len=$(fm "$md" | sed -n 's/^description: //p' | tr -d '\n' | wc -c | tr -d ' ')
+  check "portable $name: description is 1-1024 bytes (is $len)" "true" "$([[ $len -ge 1 && $len -le 1024 ]] && echo true || echo false)"
+  # An unquoted value with ": " or " #" is invalid or cut short in strict YAML, and the skill is skipped.
+  check "portable $name: description is a valid plain YAML value" "" "$(fm "$md" | sed -n 's/^description: //p' | grep -oE '.{0,20}(: | #).{0,20}')"
+  check "portable $name: only portable frontmatter keys" "" \
+    "$(fm "$md" | sed -n 's/^\([A-Za-z_-]*\):.*/\1/p' | grep -vxE 'name|description|license|compatibility|metadata|argument-hint' | paste -sd, -)"
+  # shellcheck disable=SC2016
+  check "portable $name: no Claude Code variables or plugin-prefixed skill names" "" \
+    "$(grep -rnE 'CLAUDE_|\$ARGUMENTS|java-toolkit:java-' "$dir" | sed "s|$ROOT/||" | cut -d: -f1,2 | paste -sd, -)"
+  missing=$(grep -rhoE '<skill-dir>/[A-Za-z0-9_./-]+' "$dir" | sed 's/[.]$//' | sort -u | while read -r ref; do
+    [[ -e "$dir/${ref#<skill-dir>/}" ]] || echo "$ref"; done | paste -sd, -)
+  check "portable $name: every <skill-dir> path exists" "" "$missing"
+  if grep -q '<skill-dir>/' "$md"; then
+    check "portable $name: defines <skill-dir>" "1" "$(grep -c '^`<skill-dir>` is the directory that contains this SKILL.md' "$md")"
+  fi
+done
+
+# Root plugin.json is the Agent Plugins manifest (agent-plugins.org); Claude Code reads the other one.
+manifest() { grep -E '^  "(name|version|description|license|keywords)":' "$1"; }
+check "manifests: root and Claude Code metadata match" "$(manifest "$ROOT/.claude-plugin/plugin.json")" "$(manifest "$ROOT/plugin.json")"
+check "manifests: both have the five compared fields" "5" "$(manifest "$ROOT/plugin.json" | wc -l | tr -d ' ')"
+
+# Other harnesses copy or link skills/ without the rest of the repository.
+tmp=$(mktemp -d)
+cp -R "$ROOT/skills" "$tmp/installed"
+S="$tmp/installed/java-assess/../java-upgrade/scripts"
+check "portable layout: detect.sh runs from a copied skills directory" "8" "$(kv java_release "$(bash "$S/detect.sh" "$FIX/maven-java8")")"
+check "portable layout: scan.sh finds the sibling Quarkus catalog" "javax-ee" "$(ids "$(bash "$S/scan.sh" "$QM" --framework quarkus --from 2.16 --to 3.2)")"
+rm -r "$tmp"
 
 echo
 echo "$pass passed, $fail failed"

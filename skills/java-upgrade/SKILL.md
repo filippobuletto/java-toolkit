@@ -1,15 +1,16 @@
 ---
 name: java-upgrade
-description: Plans and runs Java JDK upgrades from 8 up to 27 for Maven or Gradle projects. Detects the current JDK and build setup, scans the code for removed APIs, obsolete JVM flags and modernization candidates, writes a hop-by-hop plan for user approval, then routes each step to the java-build, java-migrate and java-modernize skills and verifies the build after every step.
-when_to_use: User asks to upgrade, migrate or move a Java project to a newer JDK or Java version (for example "upgrade to Java 21", "migrate from Java 8 to 17", "make this build on JDK 25"), asks what blocks a JDK upgrade, or resumes an upgrade that has a .java-upgrade/ folder.
+description: Plans and runs Java JDK upgrades from 8 up to 27 for Maven or Gradle projects. Detects the current JDK and build setup, scans the code for removed APIs, obsolete JVM flags and modernization candidates, writes a hop-by-hop plan for user approval, then routes each step to the java-build, java-migrate and java-modernize skills and verifies the build after every step. Use when the user asks to upgrade, migrate or move a Java project to a newer JDK or Java version (for example "upgrade to Java 21", "migrate from Java 8 to 17", "make this build on JDK 25"), asks what blocks a JDK upgrade, or resumes an upgrade that has a .java-upgrade/ folder.
 argument-hint: "[target-jdk] [assess|plan|apply|resume]"
 ---
 
 # Java upgrade router
 
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. The other skills are installed next to this one. To invoke one of them, load it by name with your skill tool; installed as a plugin, its name may carry a `java-toolkit:` prefix. Without a skill tool, read `<skill-dir>/../<skill-name>/SKILL.md` and follow it.
+
 Hard rules (apply to every step):
 
-1. Never assume the target JDK. Ask when `$ARGUMENTS` has none.
+1. Never assume the target JDK. Ask when the arguments have none.
 2. No edits before the user confirms `.java-upgrade/plan.md`.
 3. One hop at a time through LTS releases; green build and tests on the hop's JDK before the next hop.
 4. Green baseline first: if the build fails on the current JDK before changes, stop and report.
@@ -22,7 +23,7 @@ Hard rules (apply to every step):
 
 ## Arguments
 
-`$ARGUMENTS` may hold a target (`21`, `java 25`, `27`) and a mode:
+The arguments (the text given with the skill, or the request itself) may hold a target (`21`, `java 25`, `27`) and a mode:
 
 | Mode | Does |
 |------|------|
@@ -35,7 +36,7 @@ If `.java-upgrade/progress.md` exists and no mode is given, ask whether to resum
 
 ## Step 1: detect
 
-Run `bash ${CLAUDE_SKILL_DIR}/scripts/detect.sh <project-root>`. Keys: `build_tool`, `wrapper`, `java_release`, `java_release_from`, plugin and wrapper versions, `uses` (build-blocker libraries), `ci_java`, `docker_java`, `pinned_java`, `jdk.N=<home>` per installed JDK, and `quarkus_*` keys when the project uses Quarkus.
+Run `bash <skill-dir>/scripts/detect.sh <project-root>`. Keys: `build_tool`, `wrapper`, `java_release`, `java_release_from`, plugin and wrapper versions, `uses` (build-blocker libraries), `ci_java`, `docker_java`, `pinned_java`, `jdk.N=<home>` per installed JDK, and `quarkus_*` keys when the project uses Quarkus.
 
 - `build_tool=none`: not a Maven/Gradle project; ask how it is built before going further.
 - Multi-module (`maven_modules` > 0, or Gradle subprojects): the release may be set per module; read child build files too.
@@ -45,7 +46,7 @@ Then ask for the target if missing. Offer: next LTS above `from`, latest LTS (25
 
 ## Step 2: assess
 
-Invoke the `java-toolkit:java-assess` skill with the project root, `from` and `to`. It writes `.java-upgrade/assessment.md` with signals from `scripts/scan.sh` and, when the project builds, `jdeps` and `jdeprscan` results. Confirm the baseline build result is in it.
+Invoke the `java-assess` skill with the project root, `from` and `to`. It writes `.java-upgrade/assessment.md` with signals from `scripts/scan.sh` and, when the project builds, `jdeps` and `jdeprscan` results. Confirm the baseline build result is in it.
 
 ## Step 3: route
 
@@ -53,11 +54,11 @@ Map assessment findings to skills:
 
 | Finding | Route to |
 |---------|----------|
-| Build tool, wrapper, compiler/surefire plugin versions, `release`, toolchains, CI/Docker JDK | `java-toolkit:java-build` |
-| `build` signals (Lombok, MapStruct, JaCoCo, Byte Buddy, Mockito agent, Error Prone, Kotlin, AspectJ) | `java-toolkit:java-build` (references/build-blockers.md) |
-| `removed`, `deprecated`, `behavior`, `flag` signals, jdeps internal API use, jdeprscan for-removal hits | `java-toolkit:java-migrate` with the hop (`8-to-11`, `11-to-17`, `17-to-21`, `21-to-25`, `25-to-27`) |
-| `modernize` signals, or the user asks for newer language features | `java-toolkit:java-modernize` (only after the last hop is green, and only if opted in) |
-| Quarkus upgrade, or a Quarkus version whose minimum or recommended JDK conflicts with the target (`quarkus_version` from detect, facts in `${CLAUDE_PLUGIN_ROOT}/skills/java-quarkus-migrate/references/quarkus-matrix.md`) | `java-toolkit:java-framework-upgrade`: list it as a prerequisite step and hand over; that router interleaves JDK hops |
+| Build tool, wrapper, compiler/surefire plugin versions, `release`, toolchains, CI/Docker JDK | `java-build` |
+| `build` signals (Lombok, MapStruct, JaCoCo, Byte Buddy, Mockito agent, Error Prone, Kotlin, AspectJ) | `java-build` (references/build-blockers.md) |
+| `removed`, `deprecated`, `behavior`, `flag` signals, jdeps internal API use, jdeprscan for-removal hits | `java-migrate` with the hop (`8-to-11`, `11-to-17`, `17-to-21`, `21-to-25`, `25-to-27`) |
+| `modernize` signals, or the user asks for newer language features | `java-modernize` (only after the last hop is green, and only if opted in) |
+| Quarkus upgrade, or a Quarkus version whose minimum or recommended JDK conflicts with the target (`quarkus_version` from detect, facts in `<skill-dir>/../java-quarkus-migrate/references/quarkus-matrix.md`) | `java-framework-upgrade`: list it as a prerequisite step and hand over; that router interleaves JDK hops |
 | Other framework upgrades (Spring Boot, Jakarta EE, Hibernate, JUnit majors) | Out of scope: list as prerequisites in the plan |
 
 ## Step 4: plan

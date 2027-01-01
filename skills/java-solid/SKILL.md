@@ -1,7 +1,6 @@
 ---
 name: java-solid
-description: Explains, applies and reviews the SOLID design principles in Java (single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion), with compile-checked examples gated by the project's JDK release and rules for when not to apply each principle. Covers sealed types and exhaustive switch as the closed-set form of open/closed, records and final classes against substitution bugs, equals symmetry, composition over inheritance, client-owned interfaces, InstantSource, and constructor injection without a framework.
-when_to_use: User asks about SOLID or one of its principles in Java, asks for a design or code review of Java classes for coupling, cohesion, god classes, fat interfaces, inheritance misuse or testability, asks how to refactor a Java class to follow a principle, or asks whether an abstraction or interface is worth adding.
+description: Explains, applies and reviews the SOLID design principles in Java (single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion), with compile-checked examples gated by the project's JDK release and rules for when not to apply each principle. Covers sealed types and exhaustive switch as the closed-set form of open/closed, records and final classes against substitution bugs, equals symmetry, composition over inheritance, client-owned interfaces, InstantSource, and constructor injection without a framework. Use when the user asks about SOLID or one of its principles in Java, asks for a design or code review of Java classes for coupling, cohesion, god classes, fat interfaces, inheritance misuse or testability, asks how to refactor a Java class to follow a principle, or asks whether an abstraction or interface is worth adding.
 argument-hint: "[review|write|explain] [path|principle]"
 ---
 
@@ -9,9 +8,11 @@ argument-hint: "[review|write|explain] [path|principle]"
 
 SOLID principles are heuristics for keeping change cheap. Evidence of change cost decides, not pattern matching: who asks for edits, which edits repeat, which tests are hard to write. An abstraction without a second implementation, a boundary or a test seam is cost without benefit.
 
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. The other skills are installed next to this one.
+
 ## Gate
 
-Release `R` = `java_release` from `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/detect.sh <root>`, or ask when there is no build. Code must compile on `R`; each snippet's marker states its minimum JDK. Below 16 write records as final classes; below 17 there is no `sealed`; below 21 no pattern `switch`. Adopting those features for their own sake is java-modernize's job.
+Release `R` = `java_release` from `bash <skill-dir>/../java-upgrade/scripts/detect.sh <root>`, or ask when there is no build. Code must compile on `R`; each snippet's marker states its minimum JDK. Below 16 write records as final classes; below 17 there is no `sealed`; below 21 no pattern `switch`. Adopting those features for their own sake is java-modernize's job.
 
 ## Modes
 
@@ -27,7 +28,7 @@ Release `R` = `java_release` from `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrad
    git -C <root> log --since=1.year --format= --name-only -- '*.java' | sort | uniq -c | sort -rn | head -20
    ```
 
-2. Find candidate sites with the Grep tool (type `java`, line numbers on; skip hits under test directories). Hits are candidates, not findings; read each site:
+2. Find candidate sites with your regex search tool (Java files only, line numbers on; skip hits under test directories). Hits are candidates, not findings; read each site:
 
    ```text
    # SRP: catch-all classes
@@ -40,7 +41,7 @@ Release `R` = `java_release` from `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrad
    new \w*(Repository|Dao|Client|Template|Connection)\w*\(|\.getInstance\(\)|System\.(getProperty|getenv)\(|\b(Instant|LocalDate|LocalDateTime|ZonedDateTime)\.now\(\)
    ```
 
-   The patterns use ripgrep syntax (`\w`, `\b`, `\s`), which the Grep tool takes as is. From a shell, run them with `rg -n --type java -g '!**/test/**' '<pattern>' <root>`; plain `grep -E` does not support that syntax.
+   The patterns use ripgrep syntax (`\w`, `\b`, `\s`), which most built-in search tools take as is. From a shell, run them with `rg -n --type java -g '!**/test/**' '<pattern>' <root>`; plain `grep -E` does not support that syntax.
 
    Not visible to search: constructors with many collaborators, `equals` overridden in subclasses, interfaces whose clients use disjoint methods, import direction between packages (`jdeps -verbose:package`). Read the hotspot classes for those.
 

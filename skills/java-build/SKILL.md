@@ -1,7 +1,6 @@
 ---
 name: java-build
-description: Updates Maven or Gradle build configuration for a new JDK. Sets the compiler release or toolchain, bumps the build tool, wrapper and compiler/test plugin versions to ones that support the target JDK, fixes annotation processor setup, attaches the Mockito agent, bumps build-blocker libraries (Lombok, JaCoCo, Byte Buddy, Error Prone, Kotlin, AspectJ) and aligns the JDK in CI and Dockerfiles.
-when_to_use: Called by the java-upgrade router for build steps of a hop, or when the user asks to change the Java version in pom.xml or build.gradle, set up toolchains, fix a build that fails only on a newer JDK (unsupported class file major version, Lombok or annotation processor errors, Mockito self-attach warning), or upgrade Maven/Gradle for a JDK.
+description: Updates Maven or Gradle build configuration for a new JDK. Sets the compiler release or toolchain, bumps the build tool, wrapper and compiler/test plugin versions to ones that support the target JDK, fixes annotation processor setup, attaches the Mockito agent, bumps build-blocker libraries (Lombok, JaCoCo, Byte Buddy, Error Prone, Kotlin, AspectJ) and aligns the JDK in CI and Dockerfiles. Use for the build steps of a java-upgrade hop, or when the user asks to change the Java version in pom.xml or build.gradle, set up toolchains, fix a build that fails only on a newer JDK (unsupported class file major version, Lombok or annotation processor errors, Mockito self-attach warning), or upgrade Maven/Gradle for a JDK.
 argument-hint: "[target-jdk] [maven|gradle]"
 ---
 
@@ -9,7 +8,9 @@ argument-hint: "[target-jdk] [maven|gradle]"
 
 Scope: build files, wrapper files, CI workflow JDK, Dockerfile base images and launch-script JVM flags. Not application code (that is java-migrate) and not framework majors.
 
-Inputs: project root, target release `to`, the step from `.java-upgrade/plan.md` when called by the router. Facts from `bash ${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/scripts/detect.sh <root>`.
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. The other skills are installed next to this one.
+
+Inputs: project root, target release `to`, the step from `.java-upgrade/plan.md` when called by the router. Facts from `bash <skill-dir>/../java-upgrade/scripts/detect.sh <root>`.
 
 ## Order inside a hop
 
@@ -17,7 +18,7 @@ Inputs: project root, target release `to`, the step from `.java-upgrade/plan.md`
 2. **Build blockers.** Bump libraries from `uses` per [build-blockers.md](references/build-blockers.md); build on the current JDK.
 3. **Switch the release.** Set the release / toolchain to `to`; build and test with `JAVA_HOME=<jdk.to>`.
 4. **Annotation processing and agents.** Explicit processor path; Mockito `-javaagent` from 21.
-5. **CI, Docker, scripts.** Same JDK everywhere; remove obsolete flags (see the flag table in `${CLAUDE_PLUGIN_ROOT}/skills/java-upgrade/references/jdk-matrix.md`).
+5. **CI, Docker, scripts.** Same JDK everywhere; remove obsolete flags (see the flag table in `<skill-dir>/../java-upgrade/references/jdk-matrix.md`).
 
 Each numbered item is its own verified step; do not batch them.
 

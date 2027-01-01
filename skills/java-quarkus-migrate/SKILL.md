@@ -1,13 +1,14 @@
 ---
 name: java-quarkus-migrate
-description: Runs one Quarkus upgrade hop between LTS streams (2.13/2.16 → 3.2 → 3.8 → 3.15 → 3.20 → 3.27 → 3.33 → 3.40, and 3.40 → 4.0 on opt-in, since 4.0 is not LTS). Drives quarkus update (OpenRewrite recipes) pinned to the hop's stream, reviews the diff, then applies the manual items from the migration guides that the recipes do not cover — javax to jakarta, Hibernate ORM 6 and 7, Quarkus REST rename, config renames, behavior changes — and verifies the build on the hop's JDK.
-when_to_use: Called by the java-framework-upgrade router for a Quarkus hop, or when the user asks what changed between two Quarkus versions, why a Quarkus app fails after an update (for example "package javax.ws.rs does not exist", "quarkus-resteasy-reactive not found", a Hibernate ORM 6 or 7 error, "Persistence unit was configured to run with a database version of at least"), which JDK a Quarkus version needs, or whether Quarkus 4.0 is ready.
+description: Runs one Quarkus upgrade hop between LTS streams (2.13/2.16 → 3.2 → 3.8 → 3.15 → 3.20 → 3.27 → 3.33 → 3.40, and 3.40 → 4.0 on opt-in, since 4.0 is not LTS). Drives quarkus update (OpenRewrite recipes) pinned to the hop's stream, reviews the diff, then applies the manual items from the migration guides that the recipes do not cover — javax to jakarta, Hibernate ORM 6 and 7, Quarkus REST rename, config renames, behavior changes — and verifies the build on the hop's JDK. Use for a Quarkus hop of java-framework-upgrade, or when the user asks what changed between two Quarkus versions, why a Quarkus app fails after an update (for example "package javax.ws.rs does not exist", "quarkus-resteasy-reactive not found", a Hibernate ORM 6 or 7 error, "Persistence unit was configured to run with a database version of at least"), which JDK a Quarkus version needs, or whether Quarkus 4.0 is ready.
 argument-hint: "<hop: 2.13-to-3.2|3.2-to-3.8|3.8-to-3.15|3.15-to-3.20|3.20-to-3.27|3.27-to-3.33|3.33-to-3.40|3.40-to-4.0> [project-root]"
 ---
 
 # Quarkus hop
 
-Scope: one hop between Quarkus LTS streams, covering application code, tests, build files and Quarkus configuration. JDK changes belong to `java-toolkit:java-upgrade`; the router orders the two.
+Scope: one hop between Quarkus LTS streams, covering application code, tests, build files and Quarkus configuration. JDK changes belong to `java-upgrade`; the router orders the two.
+
+`<skill-dir>` is the directory that contains this SKILL.md. Replace it with the absolute path. The other skills are installed next to this one.
 
 **Questions without a project task** ("what changed in 3.20", "which JDK for 3.33", "is 4.0 out"): skip the procedure. Answer from [quarkus-matrix.md](references/quarkus-matrix.md) and the hop references below, naming the Quarkus version, the change and the fix. Do not run scripts or edit files.
 
@@ -26,7 +27,7 @@ Inputs: the hop, the project root, the build JDK home (`jdk.N` from detect) and 
 
    Keep the confirm flag: without it the update skips itself and still exits 0. Treat `Project update has been skipped` or an empty `git diff` as a failed run. On a large project, dry-run first (`--dry-run`, `-DrewriteDryRun=true`, `--rewriteDryRun`) and show the user the patch size. Gradle Kotlin DSL (`gradle_dsl=kotlin`) cannot run the recipes: bump `quarkusPlatformVersion` and `quarkusPluginVersion` in `gradle.properties` by hand and apply the "Automated (verify)" items as manual ones. Never install or upgrade the CLI.
 3. **Diff review.** Read `git diff`. Every item under "Automated (verify)" in the hop reference must appear in the diff or be not applicable. Record anything the recipe changed outside that list in progress.md. Revert nothing silently; when a recipe change looks wrong, ask.
-4. **Manual items.** Run `scan.sh <root> --framework quarkus --from <a> --to <b>` from the `java-upgrade` scripts. Go through every Manual row of the reference: apply the fix, or mark it not applicable with a reason (extension not used, no hit). Group edits by area so each change is reviewable.
+4. **Manual items.** Run `bash <skill-dir>/../java-upgrade/scripts/scan.sh <root> --framework quarkus --from <a> --to <b>`. Go through every Manual row of the reference: apply the fix, or mark it not applicable with a reason (extension not used, no hit). Group edits by area so each change is reviewable.
 5. **Verify.** Build and test on the hop's JDK. Behavior rows (threading, transactions, Host validation, Hibernate query semantics, Dev Services defaults) need a test run, not only a compile. Compare test counts with the baseline.
 6. **Rescan.** Re-run the scan. A `renamed` hit that remains is a miss by the recipe: fix it. `behavior` hits stay as candidates; list each with its verdict under "Remaining scan hits (explained)" in progress.md.
 

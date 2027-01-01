@@ -1,0 +1,3 @@
+# Codex: run only on an explicit $java-simplify, never from a plain "simplify" request.
+policy:
+  allow_implicit_invocation: false
